@@ -73,8 +73,6 @@ function getVarint(fields, no) {
   const f = fields.find(x => x.no === no && x.wt === 0);
   return f ? Number(f.value) : 0;
 }
-function getString(fields, no) {
-
 function streamQuality(streamFields) {
   const info = streamFields.find(f => f.no === 1 && f.wt === 2);
   return info ? getVarint(parseFields(info.value), 1) : 0;
