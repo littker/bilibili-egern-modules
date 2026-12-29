@@ -3,11 +3,20 @@ const ENTRY_URI = "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2Fb
 export default async function (ctx) {
   try {
     const body = await ctx.response.json();
+    let changed = false;
+    if (body?.data) {
+      for (const k of Object.keys(body.data)) {
+        if (/vip_section/i.test(k) && body.data[k] !== null) { body.data[k] = null; changed = true; }
+      }
+    }
     const sections = body?.data?.sections_v2;
     if (!Array.isArray(sections)) return;
     for (const section of sections) {
       if (!section || section.style !== 2 || !Array.isArray(section.items)) continue;
-      if (section.items.some(it => it && it.uri === ENTRY_URI)) return;
+      if (section.items.some(it => it && it.uri === ENTRY_URI)) {
+        if (changed) return { body: JSON.stringify(body) };
+        return;
+      }
       const entry = {
         id: 129515502, title: "隐私", uri: ENTRY_URI,
         icon: "https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/icon/setting.png",
