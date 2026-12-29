@@ -163,13 +163,13 @@ function insertEntry(body) {
 export default async function (ctx) {
   try {
     const s = loadSettings(ctx);
-    if (!s.enabled) return;
     const url = ctx.request.url;
     if (url.includes("/x/v2/account/mine")) {
       const body = await ctx.response.json();
       if (insertEntry(body)) return { body: JSON.stringify(body) };
       return;
     }
+    if (!s.enabled) return;
     const raw = new Uint8Array(await ctx.response.arrayBuffer());
     if (raw.length < 5) return;
     const len = (raw[1] << 24) | (raw[2] << 16) | (raw[3] << 8) | raw[4];
