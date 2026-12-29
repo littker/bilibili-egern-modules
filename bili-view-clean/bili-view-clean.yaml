@@ -1,0 +1,65 @@
+name: B站详情页净化
+
+description: 隐藏视频详情页活动/Banner/付费条等模块卡片。放在 bilibiliEx 与其他伴随模块之后。
+
+author: Muse
+
+scriptings:
+
+  - http_response:
+
+      name: bili-view-clean
+
+      match: '^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.viewunite\.v1\.View\/View$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-view-clean/bili-view-clean.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 15
+
+  - http_response:
+
+      name: bili-view-clean-mine
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-view-clean/bili-view-clean.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_request:
+
+      name: bili-view-clean-settings
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliViewClean\/'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-view-clean/bili-view-clean-settings.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+mitm:
+
+  hostnames:
+
+    - grpc.biliapi.net
+
+    - grpc.bilibili.com
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com
