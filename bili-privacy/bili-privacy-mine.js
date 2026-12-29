@@ -2,11 +2,24 @@
 const ENTRY_URI = "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbiliPrivacy%2F";
 export default async function (ctx) {
   try {
+    let hideVip = true;
+    try {
+      const st = ctx.storage.getJSON("BiliPrivacy.Settings");
+      if (st && st.hideVipBanner === false) hideVip = false;
+    } catch {}
     const body = await ctx.response.json();
     let changed = false;
-    if (body?.data) {
+    if (hideVip && body?.data) {
       for (const k of Object.keys(body.data)) {
-        if (/vip_section/i.test(k) && body.data[k] !== null) { body.data[k] = null; changed = true; }
+        if (/vip/i.test(k) && /section|banner|entrance|card/i.test(k) && body.data[k] !== null) {
+          body.data[k] = null; changed = true;
+        }
+      }
+      if (Array.isArray(body.data.sections_v2)) {
+        const before = body.data.sections_v2.length;
+        body.data.sections_v2 = body.data.sections_v2.filter(sec =>
+          !(sec && typeof sec.title === "string" && /大会员|开通会员/.test(sec.title)));
+        if (body.data.sections_v2.length !== before) changed = true;
       }
     }
     const sections = body?.data?.sections_v2;
