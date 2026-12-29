@@ -1,0 +1,65 @@
+name: B站隐私
+
+description: 不记录观看（拦截心跳/历史上报）+ 首页推荐游客模式。放在 bilibiliEx 与其他伴随模块之后。
+
+author: Muse
+
+scriptings:
+
+  - http_request:
+
+      name: bili-privacy
+
+      match: '^https?:\/\/(app|api|grpc)\.bili(bili\.com|api\.(net|com))\/(x\/v2\/history\/(report|add)|x\/click-interface\/web\/heartbeat|x\/v2\/feed\/index(\/story)?(\?|$)|bilibili\.app\.(viewunite|view)\.v1\.View\/ViewProgress)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-privacy/bili-privacy.js
+
+      body_required: false
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_response:
+
+      name: bili-privacy-mine
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-privacy/bili-privacy-mine.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_request:
+
+      name: bili-privacy-settings
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliPrivacy\/'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-privacy/bili-privacy-settings.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+mitm:
+
+  hostnames:
+
+    - grpc.biliapi.net
+
+    - grpc.bilibili.com
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com
+
+    - api.bilibili.com
