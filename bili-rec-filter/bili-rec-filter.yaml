@@ -1,0 +1,57 @@
+name: B站推荐过滤（bilibiliEx 伴随）
+
+description: 首页推荐流过滤（时长/播放量/关键词/分区/竖屏/屏蔽UP），设置入口在 B 站「我的 → 更多服务 → 推荐过滤」。与 bilibiliEx 共存，请把本模块放在 bilibiliEx 之后。
+
+author: Muse
+
+scriptings:
+
+  - http_response:
+
+      name: bili-rec-feed
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/feed\/index(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-rec-filter/bili-rec-filter.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 15
+
+  - http_response:
+
+      name: bili-rec-mine
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-rec-filter/bili-rec-filter.js
+
+      body_required: true
+
+      max_size: 0
+
+  - http_request:
+
+      name: bili-rec-settings
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliRecFilter\/'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-rec-filter/bili-rec-settings.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 15
+
+mitm:
+
+  hostnames:
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com

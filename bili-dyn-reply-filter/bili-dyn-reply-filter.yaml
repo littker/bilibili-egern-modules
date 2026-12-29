@@ -1,0 +1,95 @@
+name: B站动态与评论过滤（bilibiliEx 伴随）
+
+description: 隐藏带货动态、动态关键词屏蔽；评论过滤（带货/@/大肥鱼/等级/关键词/用户名）与默认排序。设置入口在 B 站「我的 → 更多服务 → 动态与评论」。请把本模块放在 bilibiliEx 与推荐过滤之后。
+
+author: Muse
+
+scriptings:
+
+  - http_response:
+
+      name: bili-dyn
+
+      match: '^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.dynamic\.v2\.Dynamic\/Dyn(All|Video)$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-dyn-reply-filter/bili-dyn-reply-filter.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 15
+
+  - http_response:
+
+      name: bili-reply
+
+      match: '^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.main\.community\.reply\.v1\.Reply\/(MainList|DetailList|DialogList|FoldList)$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-dyn-reply-filter/bili-dyn-reply-filter.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 15
+
+  - http_request:
+
+      name: bili-reply-sort
+
+      match: '^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.main\.community\.reply\.v1\.Reply\/(MainList|DetailList)$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-dyn-reply-filter/bili-dyn-reply-settings.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 15
+
+  - http_response:
+
+      name: bili-dyn-reply-mine
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-dyn-reply-filter/bili-dyn-reply-filter.js
+
+      body_required: true
+
+      max_size: 0
+
+  - http_request:
+
+      name: bili-dyn-reply-settings
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliDynReplyFilter\/'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-dyn-reply-filter/bili-dyn-reply-settings.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 15
+
+mitm:
+
+  hostnames:
+
+    - grpc.biliapi.net
+
+    - grpc.bilibili.com
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com
