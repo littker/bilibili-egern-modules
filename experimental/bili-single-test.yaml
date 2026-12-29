@@ -1,0 +1,31 @@
+name: B站首页单列验证（临时）
+
+description: 验证改卡片类型能否让首页单列显示。放在 bilibiliEx 与推荐过滤之后，关掉即恢复。
+
+author: Muse
+
+scriptings:
+
+  - http_response:
+
+      name: bili-single-test
+
+      match: '^https:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/feed\/index(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/experimental/bili-single-test.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+mitm:
+
+  hostnames:
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com
