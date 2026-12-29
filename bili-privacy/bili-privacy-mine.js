@@ -10,11 +10,16 @@ export default async function (ctx) {
     const body = await ctx.response.json();
     let changed = false;
     if (hideVip && body?.data) {
-      for (const k of Object.keys(body.data)) {
-        if (/vip/i.test(k) && /section|banner|entrance|card/i.test(k) && body.data[k] !== null) {
-          body.data[k] = null; changed = true;
+      const VIP_KEYS = /^(modular_?vip_?section|vip_?section(_?v2|_?right)?)$/i;
+      const walk = (obj) => {
+        if (!obj || typeof obj !== "object") return;
+        for (const k of Object.keys(obj)) {
+          if (VIP_KEYS.test(k) && obj[k] !== null) { obj[k] = null; changed = true; }
+          else if (/^use_?modular_?vip_?section$/i.test(k) && obj[k]) { obj[k] = 0; changed = true; }
+          else walk(obj[k]);
         }
-      }
+      };
+      walk(body.data);
       if (Array.isArray(body.data.sections_v2)) {
         const before = body.data.sections_v2.length;
         body.data.sections_v2 = body.data.sections_v2.filter(sec =>
