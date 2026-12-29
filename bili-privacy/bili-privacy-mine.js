@@ -25,6 +25,15 @@ export default async function (ctx) {
         body.data.sections_v2 = body.data.sections_v2.filter(sec =>
           !(sec && typeof sec.title === "string" && /大会员|开通会员/.test(sec.title)));
         if (body.data.sections_v2.length !== before) changed = true;
+        for (const sec of body.data.sections_v2) {
+          if (!sec || !Array.isArray(sec.items)) continue;
+          const n = sec.items.length;
+          sec.items = sec.items.filter(it => {
+            const t = (it && (it.title || "")) + " " + (it && (it.uri || ""));
+            return !/大会员|开通会员|vip/i.test(t);
+          });
+          if (sec.items.length !== n) changed = true;
+        }
       }
     }
     const sections = body?.data?.sections_v2;
