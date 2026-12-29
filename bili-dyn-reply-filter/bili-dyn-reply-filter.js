@@ -21,6 +21,8 @@ const DEFAULTS = {
   replyKeywords: "爆率|0+1|1+1|2+1|3+1|双黄|出金|太高|一辈子|不歪|欧皇|毕业|满命|提前金|连金|双金|小保底|歪|非酋|黑|欧|氪金|氪佬",
   usernameKeywords: "",
   showGarb: true,
+  mainSort: 3,
+  subSort: 2,
 };
 
 function loadSettings(ctx) {
@@ -297,6 +299,24 @@ function filterReplyList(fields, listNos, exemptNos, s, subjectNo = 3) {
   return changed ? out : null;
 }
 
+// 楼中楼最热：请求改写在真机上没生效（DetailList 仍按时间），
+// 改为响应侧按点赞数（ReplyInfo.like=9）降序重排本页楼中楼
+function sortSubsByLike(fields, listNo) {
+  const subs = fields.filter(f => f.no === listNo && f.wt === 2);
+  if (subs.length < 2) return fields;
+  const like = f => getVarint(parseFields(f.value), 9) || 0;
+  const sorted = [...subs].sort((a, b) => like(b) - like(a));
+  let i = 0;
+  return fields.map(f => (f.no === listNo && f.wt === 2) ? sorted[i++] : f);
+}
+function sortDetailByLike(fields) {
+  return fields.map(f => {
+    if (f.no !== 3 || f.wt !== 2) return f;
+    const root = sortSubsByLike(parseFields(f.value), 1);
+    return { no: 3, wt: 2, value: serializeFields(root) };
+  });
+}
+
 // ---------- gRPC 帧 ----------
 async function handleGrpc(ctx, s) {
   const raw = new Uint8Array(await ctx.response.arrayBuffer());
@@ -317,9 +337,11 @@ async function handleGrpc(ctx, s) {
   } else if (method === "MainList") {
     result = filterReplyList(fields, [2], [4, 5, 6, 14], s);
   } else if (method === "DetailList") {
-    result = filterReplyList(fields, [], [3], s, 2);
+    result = filterReplyList(fields, [], [3], s, 2) || fields;
+    if (Number(s.subSort) === 3) result = sortDetailByLike(result);
   } else if (method === "DialogList") {
-    result = filterReplyList(fields, [3], [], s, 2);
+    result = filterReplyList(fields, [3], [], s, 2) || fields;
+    if (Number(s.subSort) === 3) result = sortSubsByLike(result, 3);
   } else if (method === "FoldList") {
     // B 站折叠评论单独走 FoldList 接口（replies=1, subject_control=4）
     result = filterReplyList(fields, [1], [], s, 4);
