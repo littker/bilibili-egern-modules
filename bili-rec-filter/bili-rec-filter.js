@@ -75,7 +75,7 @@ function basicKeep(item, s, nowSec) {
     const tname = args.tname || "";
     if (tname && splitWords(s.partitionKeywords).some(k => tname.includes(k))) return { keep: false };
   }
-  const needLookup = s.lookup && (s.pubRangeDays > 0 || (!exempt && s.minLikeRate > 0));
+  const needLookup = s.lookup && (s.pubRangeDays > 0 || (!exempt && (s.minLikeRate > 0 || splitWords(s.keywords).length > 0)));
   return { keep: true, deferred: needLookup, exempt };
 }
 
@@ -91,10 +91,20 @@ async function lookupVideos(ctx, aids) {
       );
       const json = await resp.json();
       if (json?.code === 0 && json.data) {
+        let tags = "";
+        try {
+          const tr = await ctx.http.get(
+            `https://api.bilibili.com/x/tag/archive/tags?aid=${aid}`,
+            { timeout: 2500, headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 BiliApp/92400100", "Referer": "https://www.bilibili.com/" } }
+          );
+          const tj = await tr.json();
+          if (tj?.code === 0 && Array.isArray(tj.data)) tags = tj.data.map(t => t.tag_name || "").join(" ");
+        } catch {}
         cache[aid] = {
           pubdate: json.data.pubdate || 0,
           like: json.data.stat?.like || 0,
           view: json.data.stat?.view || 0,
+          text: [tags, json.data.tname || "", json.data.desc || ""].join(" "),
         };
       }
     } catch {}
@@ -124,6 +134,9 @@ async function filterFeed(ctx, body, s) {
         verdicts[i].keep = false;
       } else if (!verdicts[i].exempt && s.minLikeRate > 0 && info.view > 0 &&
                  (info.like / info.view) * 100 < s.minLikeRate) {
+        verdicts[i].keep = false;
+      } else if (!verdicts[i].exempt && info.text &&
+                 splitWords(s.keywords).some(k => info.text.includes(k))) {
         verdicts[i].keep = false;
       }
     }
