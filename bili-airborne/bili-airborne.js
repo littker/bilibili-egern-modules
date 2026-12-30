@@ -4,7 +4,7 @@
 const SETTINGS_KEY="BiliAirborne.Settings", CACHE_KEY="BiliAirborne.Cache", DM_KEY="BiliAirborne.Dm";
 const ENTRY_URI="bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbiliAirborne%2F";
 const CATEGORIES={sponsor:"赞助",selfpromo:"推广",exclusive_access:"品牌合作",interaction:"三连提醒",poi_highlight:"精彩时刻",intro:"开场动画",outro:"片尾",preview:"预览",filler:"填充内容",music_offtopic:"离题",jumpscare:"惊吓"};
-const DEFAULTS={enabled:true,danmaku:true,server:"bsb.prts.cc",minDuration:0};
+const DEFAULTS={enabled:true,danmaku:true,progress:true,server:"bsb.prts.cc",minDuration:0};
 function loadSettings(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st&&typeof st==="object")Object.assign(s,st);}catch{}return s;}
 function parseFields(bytes){const f=[];let pos=0;const rv=()=>{let v=0n,sh=0n;for(;;){if(pos>=bytes.length)throw new Error("trunc");const b=bytes[pos++];v|=BigInt(b&0x7f)<<sh;if(!(b&0x80))return v;sh+=7n;if(sh>70n)throw new Error("long");}};
 while(pos<bytes.length){const start=pos,tag=rv(),no=Number(tag>>3n),wt=Number(tag&7n);if(no<=0)throw new Error("bad");
@@ -83,6 +83,59 @@ async function handleDmResponse(ctx,s){
   const headers={...(ctx.response.headers||{})};
   delete headers["content-length"];delete headers["Content-Length"];delete headers["transfer-encoding"];delete headers["Transfer-Encoding"];
   return {headers,body:out};}
+
+function getVarint(fields,no){const f=fields.find(f=>f.no===no&&f.wt===0);return f?Number(f.value):0;}
+function getString(fields,no){const f=fields.find(f=>f.no===no&&f.wt===2);return f?new TextDecoder().decode(f.value):"";}
+function readPoints(pointFields){return pointFields.filter(f=>f.wt===2).map(f=>{const sub=parseFields(f.value);return{from:getVarint(sub,2),to:getVarint(sub,3),label:getString(sub,4)||"正片"};}).filter(p=>p.to>p.from);}
+function buildPoints(cache,official){
+  if(!cache||!Array.isArray(cache.segments)||!cache.segments.length||!(cache.duration>0))return null;
+  if(Date.now()-(cache.time||0)>1800000)return null;
+  const duration=cache.duration;
+  const marks=cache.segments.map(sg=>({from:Math.max(0,sg.from),to:Math.min(duration,sg.to),label:sg.label==="赞助"?"广告":sg.label})).filter(m=>m.to>m.from).sort((a,b)=>a.from-b.from);
+  if(!marks.length)return null;
+  const bounds=new Set([0,duration]);
+  for(const m of marks){bounds.add(m.from);bounds.add(m.to);}
+  for(const p of official){if(p.from>0&&p.from<duration)bounds.add(p.from);if(p.to>0&&p.to<duration)bounds.add(p.to);}
+  const sorted=[...bounds].sort((a,b)=>a-b);const pieces=[];
+  for(let i=0;i+1<sorted.length;i++){const from=sorted[i],to=sorted[i+1];
+    const mark=marks.find(m=>m.from<=from&&m.to>=to);
+    const off=official.find(p=>p.from<=from&&p.to>=to);
+    const label=mark?mark.label:off?off.label:"正片";
+    const last=pieces[pieces.length-1];
+    if(last&&last.label===label&&last.to===from)last.to=to;else pieces.push({from,to,label});}
+  return pieces.map(pc=>concat([fieldBytes(1,0,2),fieldBytes(2,0,pc.from),fieldBytes(3,0,pc.to),fieldBytes(4,2,enc.encode(pc.label)),fieldBytes(5,2,new Uint8Array())]));}
+async function handleProgressResponse(ctx,s){
+  if(!s.progress)return;
+  let cache;try{cache=ctx.storage.getJSON(CACHE_KEY);}catch{}
+  const raw=new Uint8Array(await ctx.response.arrayBuffer());
+  if(raw.length<5)return;
+  const payload=raw[0]===1?await ctx.compress.gunzip(raw.subarray(5)):raw.subarray(5);
+  const fields=parseFields(payload);
+  const url=ctx.request.url||"";
+  let parts;
+  if(url.includes("viewunite")){
+    const guideField=fields.find(f=>f.no===1&&f.wt===2);
+    const guide=guideField?parseFields(guideField.value):[];
+    const vpField=guide.find(f=>f.no===2&&f.wt===2);
+    const official=vpField?readPoints(parseFields(vpField.value).filter(f=>f.no===1)):[];
+    const points=buildPoints(cache,official);
+    if(!points)return;
+    const viewPoint=concat([...points.map(pt=>fieldBytes(1,2,pt)),fieldBytes(3,0,1)]);
+    const nextGuide=concat([...guide.filter(f=>f.no!==1&&f.no!==2).map(f=>f.raw),fieldBytes(2,2,viewPoint)]);
+    parts=[...fields.filter(f=>f.no!==1).map(f=>f.raw),fieldBytes(1,2,nextGuide)];
+  }else{
+    const official=readPoints(fields.filter(f=>f.no===4));
+    const points=buildPoints(cache,official);
+    if(!points)return;
+    parts=[...fields.filter(f=>f.no!==4&&f.no!==6).map(f=>f.raw),...points.map(pt=>fieldBytes(4,2,pt)),fieldBytes(6,0,1)];
+  }
+  const outPayload=concat(parts);
+  const out=new Uint8Array(5+outPayload.length);
+  out[0]=0;out[1]=(outPayload.length>>>24)&255;out[2]=(outPayload.length>>>16)&255;out[3]=(outPayload.length>>>8)&255;out[4]=outPayload.length&255;
+  out.set(outPayload,5);
+  const headers={...(ctx.response.headers||{})};
+  delete headers["content-length"];delete headers["Content-Length"];delete headers["transfer-encoding"];delete headers["Transfer-Encoding"];
+  return{headers,body:out};}
 function insertEntry(body){
   const sections=body?.data?.sections_v2;if(!Array.isArray(sections))return false;
   for(const section of sections){
@@ -103,6 +156,7 @@ export default async function(ctx){
       if(url.includes("/x/v2/account/mine")){const body=await ctx.response.json();if(insertEntry(body))return{body:JSON.stringify(body)};return;}
       if(!s.enabled)return;
       if(url.includes("DmSegMobile"))return await handleDmResponse(ctx,s);
+      if(url.includes("ViewProgress"))return await handleProgressResponse(ctx,s);
       return;
     }
     if(!s.enabled)return;

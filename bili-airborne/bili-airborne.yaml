@@ -66,6 +66,22 @@ scriptings:
 
       timeout: 10
 
+  - http_response:
+
+      name: bili-airborne-progress
+
+      match: '^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.(viewunite|view)\.v1\.View\/ViewProgress$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-airborne/bili-airborne.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 10
+
 mitm:
 
   hostnames:
