@@ -1,11 +1,12 @@
 // bili-privacy-settings.js — 设置页（app.bilibili.com/biliPrivacy/）
 const SETTINGS_KEY = "BiliPrivacy.Settings";
-const DEFAULTS = { enabled: true, noHistory: true, guestFeed: false, hideVipBanner: true };
+const DEFAULTS = { enabled: true, noHistory: true, guestFeed: false, hideVipBanner: true, fakeVipStatus: false };
 const ITEMS = [
   ["enabled", "启用隐私模块"],
   ["noHistory", "不记录观看（拦截心跳/历史上报）"],
   ["guestFeed", "首页推荐游客模式（去掉登录信息）"],
   ["hideVipBanner", "隐藏我的页开通大会员横幅"],
+  ["fakeVipStatus", "伪装大会员状态（旧版去横幅，实验）"],
 ];
 function loadSettings(ctx) {
   const s = { ...DEFAULTS };

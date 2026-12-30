@@ -3,9 +3,11 @@ const ENTRY_URI = "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2Fb
 export default async function (ctx) {
   try {
     let hideVip = true;
+    let fakeVip = false;
     try {
       const st = ctx.storage.getJSON("BiliPrivacy.Settings");
       if (st && st.hideVipBanner === false) hideVip = false;
+      if (st && st.fakeVipStatus === true) fakeVip = true;
     } catch {}
     const body = await ctx.response.json();
     let changed = false;
@@ -35,6 +37,25 @@ export default async function (ctx) {
           if (sec.items.length !== n) changed = true;
         }
       }
+    }
+    if (fakeVip && body?.data) {
+      const walkVip = (obj) => {
+        if (!obj || typeof obj !== "object") return;
+        for (const k of Object.keys(obj)) {
+          const v = obj[k];
+          if (/^vip(_info|_status)?$/i.test(k) && v && typeof v === "object") {
+            if ("status" in v) v.status = 1;
+            if ("type" in v) v.type = 2;
+            if ("vip_type" in v) v.vip_type = 2;
+            if ("vip_status" in v) v.vip_status = 1;
+            if ("due_date" in v) v.due_date = 4102444800000;
+            changed = true;
+          } else walkVip(v);
+        }
+      };
+      walkVip(body.data);
+      if ("vip_type" in body.data) { body.data.vip_type = 2; changed = true; }
+      if ("vip_status" in body.data) { body.data.vip_status = 1; changed = true; }
     }
     const sections = body?.data?.sections_v2;
     if (!Array.isArray(sections)) return;
