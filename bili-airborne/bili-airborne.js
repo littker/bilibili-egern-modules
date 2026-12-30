@@ -3,7 +3,7 @@
 // 响应侧：DmSegMobile 注入空降提示弹幕；mine 插入设置入口。fail-open。
 const SETTINGS_KEY="BiliAirborne.Settings", CACHE_KEY="BiliAirborne.Cache", DM_KEY="BiliAirborne.Dm";
 const ENTRY_URI="bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbiliAirborne%2F";
-const CATEGORIES={sponsor:"赞助",selfpromo:"推广",exclusive_access:"品牌合作",interaction:"三连提醒",poi_highlight:"精彩时刻",intro:"开场动画",outro:"片尾",preview:"预览",filler:"填充内容",music_offtopic:"离题",non_music:"非音乐",jumpscare:"惊吓",ai_generated:"AIGC"};
+const CATEGORIES={sponsor:"赞助",selfpromo:"推广",exclusive_access:"品牌合作",interaction:"三连提醒",poi_highlight:"精彩时刻",intro:"开场动画",outro:"片尾",preview:"预览",filler:"填充内容",music_offtopic:"离题",jumpscare:"惊吓"};
 const DEFAULTS={enabled:true,danmaku:true,server:"bsb.prts.cc",minDuration:0};
 function loadSettings(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st&&typeof st==="object")Object.assign(s,st);}catch{}return s;}
 function parseFields(bytes){const f=[];let pos=0;const rv=()=>{let v=0n,sh=0n;for(;;){if(pos>=bytes.length)throw new Error("trunc");const b=bytes[pos++];v|=BigInt(b&0x7f)<<sh;if(!(b&0x80))return v;sh+=7n;if(sh>70n)throw new Error("long");}};
