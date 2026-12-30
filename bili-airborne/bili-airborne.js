@@ -24,14 +24,15 @@ async function fetchSegments(ctx,s,aid,cid){
   const host=String(s.server||DEFAULTS.server).replace(/^https?:\/\//,"").replace(/\/.*$/,"");
   const cats=encodeURIComponent(JSON.stringify(Object.keys(CATEGORIES)));
   const url=`https://${host}/api/skipSegments?videoID=${toBvid(aid)}&cid=${cid}&categories=${cats}`;
-  let segments=[],duration=0;
+  let segments=[],duration=0,debug="";
   try{const resp=await ctx.http.get(url,{timeout:3000,headers:{"x-ext-version":"1.0.0"}});
-    if(resp.status===200){const items=await resp.json();
+    debug="HTTP "+resp.status;
+    if(resp.status===200){const items=await resp.json();debug+=" 条目"+(Array.isArray(items)?items.length:"非数组");
       if(Array.isArray(items)){duration=Math.round(items[0]?.videoDuration)||0;
         segments=items.filter(i=>i&&i.actionType==="skip"&&CATEGORIES[i.category]&&Array.isArray(i.segment))
           .map(i=>({from:Math.round(i.segment[0]),to:Math.round(i.segment[1]),label:CATEGORIES[i.category]}))
-          .filter(i=>i.to>i.from&&(i.to-i.from)>=(Number(s.minDuration)||0));}}}catch{}
-  try{ctx.storage.setJSON(CACHE_KEY,{cid:String(cid),duration,segments,time:Date.now()});}catch{}
+          .filter(i=>i.to>i.from&&(i.to-i.from)>=(Number(s.minDuration)||0));}}}catch(e){debug="请求失败 "+(e&&e.message||e);}
+  try{ctx.storage.setJSON(CACHE_KEY,{cid:String(cid),duration,segments,time:Date.now(),debug,aid:String(aid),bvid:toBvid(aid)});}catch{}
   return segments;}
 async function handleRequest(ctx,s){
   const url=ctx.request.url||"";
