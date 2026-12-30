@@ -72,7 +72,7 @@ async function handleDmResponse(ctx,s){
       fieldBytes(7,2,enc.encode(text)),fieldBytes(8,0,Math.floor(Date.now()/1000)),
       fieldBytes(9,0,11),fieldBytes(10,2,enc.encode("airborne:"+seg.to*1000)),
       fieldBytes(12,2,enc.encode(String(900000000+i))),fieldBytes(13,0,1310724),
-      fieldBytes(25,0,1),fieldBytes(27,0,1)]);
+      fieldBytes(22,2,new Uint8Array()),fieldBytes(23,2,new Uint8Array()),fieldBytes(25,0,1),fieldBytes(26,0,212364987),fieldBytes(27,0,1)]);
     parts.push(fieldBytes(1,2,elem));added++;}
   });
   if(!added)return;
