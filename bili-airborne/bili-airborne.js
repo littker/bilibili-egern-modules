@@ -68,7 +68,7 @@ async function handleDmResponse(ctx,s){
     const text=`空降助手：${seg.label}片段，跳至 ${mm}:${ss}`;
     const elem=concat([
       fieldBytes(1,0,900000000+i),fieldBytes(2,0,at*1000),fieldBytes(3,0,5),
-      fieldBytes(4,0,50),fieldBytes(5,0,16777215),fieldBytes(6,2,enc.encode("1948dd5d")),
+      fieldBytes(4,0,25),fieldBytes(5,0,16777215),fieldBytes(6,2,enc.encode("1948dd5d")),
       fieldBytes(7,2,enc.encode(text)),fieldBytes(8,0,Math.floor(Date.now()/1000)),
       fieldBytes(9,0,11),fieldBytes(10,2,enc.encode("airborne:"+seg.to*1000)),
       fieldBytes(12,2,enc.encode(String(900000000+i))),fieldBytes(13,0,1310724),
