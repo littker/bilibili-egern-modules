@@ -9,7 +9,7 @@ function loadSettings(ctx) {
   } catch {}
   return s;
 }
-const HISTORY_RE = /\/(x\/v2\/history\/report|x\/click-interface\/web\/heartbeat|x\/v2\/history\/add|bilibili\.app\.viewunite\.v1\.View\/ViewProgress|bilibili\.app\.view\.v1\.View\/ViewProgress)/;
+const HISTORY_RE = /\/(x\/v2\/history\/report|x\/click-interface\/web\/heartbeat|x\/v2\/history\/add)/;
 export default async function (ctx) {
   try {
     const s = loadSettings(ctx);
@@ -17,9 +17,6 @@ export default async function (ctx) {
     const url = ctx.request.url;
     if (s.noHistory && HISTORY_RE.test(url)) {
       // 本地伪造成功响应，上报不发往服务器
-      if (url.includes("/bilibili.app.")) {
-        return ctx.respond({ status: 200, headers: { "Content-Type": "application/grpc" }, body: new Uint8Array([0, 0, 0, 0, 0]) });
-      }
       return ctx.respond({ status: 200, headers: { "Content-Type": "application/json" }, body: '{"code":0,"message":"0","ttl":1,"data":{}}' });
     }
     if (s.guestFeed && url.includes("/x/v2/feed/index")) {
