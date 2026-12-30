@@ -1,5 +1,5 @@
 const SETTINGS_KEY="BiliAirborne.Settings";
-const DEFAULTS={enabled:true,danmaku:true,server:"bsb.mugendaimetype.com",minDuration:0};
+const DEFAULTS={enabled:true,danmaku:true,server:"bsb.prts.cc",minDuration:0};
 function load(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st)Object.assign(s,st);}catch{}return s;}
 function page(s,cache){const dbg=cache?`最近查询：${cache.bvid||""} cid=${cache.cid||""} 片段${(cache.segments||[]).length}个 ${cache.debug||""}`:"还没有查询记录（播放一个视频后再打开本页）";const t=(k,l)=>`<div class="row"><label>${l}</label><input type="checkbox" class="switch" id="${k}" ${s[k]?"checked":""}></div>`;
 return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>空降助手</title><style>
