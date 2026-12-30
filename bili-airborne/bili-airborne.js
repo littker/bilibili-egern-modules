@@ -61,17 +61,19 @@ async function handleDmResponse(ctx,s){
   const segTo=dm.segmentIndex>0?dm.segmentIndex*360:Infinity;
   const parts=fields.map(f=>f.raw);let added=0;
   cache.segments.forEach((seg,i)=>{
-    if(seg.from<segFrom||seg.from>=segTo)return;
+   for(let at=seg.from; at<seg.to; at+=30){
+    if(at<segFrom||at>=segTo)continue;
     const mm=String(Math.floor(seg.to/60)).padStart(2,"0"),ss=String(seg.to%60).padStart(2,"0");
     const text=`空降助手：${seg.label}片段，跳至 ${mm}:${ss}`;
     const elem=concat([
-      fieldBytes(1,0,900000000+i),fieldBytes(2,0,seg.from*1000),fieldBytes(3,0,5),
+      fieldBytes(1,0,900000000+i),fieldBytes(2,0,at*1000),fieldBytes(3,0,5),
       fieldBytes(4,0,50),fieldBytes(5,0,16777215),fieldBytes(6,2,enc.encode("1948dd5d")),
       fieldBytes(7,2,enc.encode(text)),fieldBytes(8,0,Math.floor(Date.now()/1000)),
       fieldBytes(9,0,11),fieldBytes(10,2,enc.encode("airborne:"+seg.to*1000)),
       fieldBytes(12,2,enc.encode(String(900000000+i))),fieldBytes(13,0,1310724),
       fieldBytes(25,0,1),fieldBytes(27,0,1)]);
-    parts.push(fieldBytes(1,2,elem));added++;});
+    parts.push(fieldBytes(1,2,elem));added++;}
+  });
   if(!added)return;
   const outPayload=concat(parts);
   const out=new Uint8Array(5+outPayload.length);
