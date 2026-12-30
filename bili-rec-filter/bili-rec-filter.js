@@ -82,7 +82,7 @@ function basicKeep(item, s, nowSec) {
 async function lookupVideos(ctx, aids) {
   let cache = {};
   try { cache = ctx.storage.getJSON(CACHE_KEY) || {}; } catch {}
-  const missing = aids.filter(a => !cache[a]);
+  const missing = aids.filter(a => !cache[a] || cache[a].text === undefined);
   await Promise.all(missing.map(async aid => {
     try {
       const resp = await ctx.http.get(
