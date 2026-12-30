@@ -16,7 +16,7 @@ export default async function (ctx) {
       const walk = (obj) => {
         if (!obj || typeof obj !== "object") return;
         for (const k of Object.keys(obj)) {
-          if (VIP_KEYS.test(k) && obj[k] !== null) { obj[k] = null; changed = true; }
+          if (VIP_KEYS.test(k)) { delete obj[k]; changed = true; }
           else if (/^use_?modular_?vip_?section$/i.test(k) && obj[k]) { obj[k] = 0; changed = true; }
           else walk(obj[k]);
         }
