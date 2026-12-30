@@ -24,7 +24,7 @@ scriptings:
 
       name: bili-privacy-mine
 
-      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/(mine(\/ipad)?|myinfo)(\?|$)'
 
       script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-privacy/bili-privacy-mine.js
 
