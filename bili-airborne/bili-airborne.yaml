@@ -1,0 +1,81 @@
+name: B站空降助手
+
+description: 按社区标注注入空降提示弹幕（赞助/片头/片尾等）。放在隐私模块之后。
+
+author: Muse
+
+scriptings:
+
+  - http_request:
+
+      name: bili-airborne-req
+
+      match: '^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/(bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile|bilibili\.app\.(viewunite|view)\.v1\.View\/ViewProgress)$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-airborne/bili-airborne.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_response:
+
+      name: bili-airborne-dm
+
+      match: '^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-airborne/bili-airborne.js
+
+      body_required: true
+
+      binary_body: true
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_response:
+
+      name: bili-airborne-mine
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-airborne/bili-airborne.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+  - http_request:
+
+      name: bili-airborne-settings
+
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliAirborne\/'
+
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-airborne/bili-airborne-settings.js
+
+      body_required: true
+
+      max_size: 0
+
+      timeout: 10
+
+mitm:
+
+  hostnames:
+
+    - grpc.biliapi.net
+
+    - grpc.bilibili.com
+
+    - app.bilibili.com
+
+    - app.biliapi.net
+
+    - app.biliapi.com
