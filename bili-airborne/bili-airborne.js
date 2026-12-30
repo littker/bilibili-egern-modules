@@ -21,17 +21,21 @@ function concat(parts,offset=0){let t=offset;for(const p of parts)t+=p.length;co
 const enc=new TextEncoder();
 function toBvid(aid){const table="FcwAPNKTMug3GV5Lj7EJnHpWsx4tb8haYeviqBz6rkCy12mUSDQX9RdoZf";const bytes=["B","V","1","0","0","0","0","0","0","0","0","0"];let tmp=(1n<<51n)|BigInt(aid);tmp^=23442827791579n;let index=bytes.length-1;while(tmp>0n){bytes[index]=table[Number(tmp%58n)];tmp/=58n;index-=1;}[bytes[3],bytes[9]]=[bytes[9],bytes[3]];[bytes[4],bytes[7]]=[bytes[7],bytes[4]];return bytes.join("");}
 async function fetchSegments(ctx,s,aid,cid){
-  const host=String(s.server||DEFAULTS.server).replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  const configured=String(s.server||DEFAULTS.server).replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  const hosts=[...new Set([configured,"bsb.prts.cc","bsb.mugendaimewtype.com","bsb.rhinelab.top","120-25-171-215.sslip.io"])];
   const cats=encodeURIComponent(JSON.stringify(Object.keys(CATEGORIES)));
-  const url=`https://${host}/api/skipSegments?videoID=${toBvid(aid)}&cid=${cid}&categories=${cats}`;
   let segments=[],duration=0,debug="";
-  try{const resp=await ctx.http.get(url,{timeout:3000,headers:{"x-ext-version":"1.0.0"}});
-    debug="HTTP "+resp.status;
-    if(resp.status===200){const items=await resp.json();debug+=" 条目"+(Array.isArray(items)?items.length:"非数组");
-      if(Array.isArray(items)){duration=Math.round(items[0]?.videoDuration)||0;
-        segments=items.filter(i=>i&&i.actionType==="skip"&&CATEGORIES[i.category]&&Array.isArray(i.segment))
-          .map(i=>({from:Math.round(i.segment[0]),to:Math.round(i.segment[1]),label:CATEGORIES[i.category]}))
-          .filter(i=>i.to>i.from&&(i.to-i.from)>=(Number(s.minDuration)||0));}}}catch(e){debug="请求失败 "+(e&&e.message||e);}
+  for(const host of hosts){
+    try{const resp=await ctx.http.get(`https://${host}/api/skipSegments?videoID=${toBvid(aid)}&cid=${cid}&categories=${cats}`,{timeout:3000,headers:{"x-ext-version":"1.0.0"}});
+      debug=host+" HTTP "+resp.status;
+      if(resp.status===200){const items=await resp.json();debug+=" 条目"+(Array.isArray(items)?items.length:"非数组");
+        if(Array.isArray(items)){duration=Math.round(items[0]?.videoDuration)||0;
+          segments=items.filter(i=>i&&i.actionType==="skip"&&CATEGORIES[i.category]&&Array.isArray(i.segment))
+            .map(i=>({from:Math.round(i.segment[0]),to:Math.round(i.segment[1]),label:CATEGORIES[i.category]}))
+            .filter(i=>i.to>i.from&&(i.to-i.from)>=(Number(s.minDuration)||0));}
+        break;}
+    }catch(e){debug=host+" 请求失败 "+(e&&e.message||e);}
+  }
   try{ctx.storage.setJSON(CACHE_KEY,{cid:String(cid),duration,segments,time:Date.now(),debug,aid:String(aid),bvid:toBvid(aid)});}catch{}
   return segments;}
 async function handleRequest(ctx,s){
