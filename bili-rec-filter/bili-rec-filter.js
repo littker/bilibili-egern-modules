@@ -87,7 +87,7 @@ async function lookupVideos(ctx, aids) {
     try {
       const resp = await ctx.http.get(
         `https://api.bilibili.com/x/web-interface/view?aid=${aid}`,
-        { timeout: 2500, headers: { "User-Agent": "Mozilla/5.0" } }
+        { timeout: 2500, headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 BiliApp/92400100", "Referer": "https://www.bilibili.com/" } }
       );
       const json = await resp.json();
       if (json?.code === 0 && json.data) {

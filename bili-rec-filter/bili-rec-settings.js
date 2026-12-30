@@ -45,7 +45,7 @@ function page(s) {
     .map(([v, label]) => `<option value="${v}" ${Number(s.pubRangeDays) === v ? "selected" : ""}>${label}</option>`).join("");
 
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>推荐过滤</title><style>
   *{box-sizing:border-box} body{margin:0;padding:20px 16px 110px;background:#0f0f10;color:#f2f2f2;
     font-family:-apple-system,"PingFang SC",sans-serif;font-size:16px}
@@ -64,7 +64,7 @@ function page(s) {
   .switch:checked::after{left:22px}
   #save{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));height:52px;border:none;
     border-radius:14px;background:#fb7299;color:#fff;font-size:17px;font-weight:600}
-</style></head><body>
+@media (prefers-color-scheme: light){body{background:#f2f2f7;color:#1c1c1e}.card{background:#fff}input[type=number],input[type=text],textarea,select{background:#f2f2f7;color:#1c1c1e}.hint{color:#8e8e93}.switch{background:#e9e9ea}.switch:checked{background:#34c759}h2{color:#8e8e93}}</style></head><body>
 <h1>推荐过滤</h1>
 <div class="card">${toggle("enabled", "启用推荐过滤")}</div>
 
