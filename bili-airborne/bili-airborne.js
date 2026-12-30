@@ -19,7 +19,7 @@ if(wt===0){const v=varintBytes(value);const o=new Uint8Array(tag.length+v.length
 const len=varintBytes(value.length);const o=new Uint8Array(tag.length+len.length+value.length);o.set(tag);o.set(len,tag.length);o.set(value,tag.length+len.length);return o;}
 function concat(parts,offset=0){let t=offset;for(const p of parts)t+=p.length;const o=new Uint8Array(t);let pos=offset;for(const p of parts){o.set(p,pos);pos+=p.length;}return o;}
 const enc=new TextEncoder();
-function toBvid(aid){const table="fZodR9XQDSUm21yCkr6zBqiveYah8bt4xsWpHnJE7jL5VG3guMTKNPAwcF";const s=[11,10,3,8,4,6];const xor=177451812n,add=8728348608n;let x=(BigInt(aid)^xor)+add;const r="BV1  4 1 7  ".split("");for(let i=0;i<6;i++){r[s[i]]=table[Number(x%58n)];x/=58n;}return r.join("");}
+function toBvid(aid){const table="FcwAPNKTMug3GV5Lj7EJnHpWsx4tb8haYeviqBz6rkCy12mUSDQX9RdoZf";const bytes=["B","V","1","0","0","0","0","0","0","0","0","0"];let tmp=(1n<<51n)|BigInt(aid);tmp^=23442827791579n;let index=bytes.length-1;while(tmp>0n){bytes[index]=table[Number(tmp%58n)];tmp/=58n;index-=1;}[bytes[3],bytes[9]]=[bytes[9],bytes[3]];[bytes[4],bytes[7]]=[bytes[7],bytes[4]];return bytes.join("");}
 async function fetchSegments(ctx,s,aid,cid){
   const host=String(s.server||DEFAULTS.server).replace(/^https?:\/\//,"").replace(/\/.*$/,"");
   const cats=encodeURIComponent(JSON.stringify(Object.keys(CATEGORIES)));
