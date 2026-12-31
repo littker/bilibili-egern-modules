@@ -23,10 +23,14 @@ scriptings:
       body_required: true
       max_size: 0
       timeout: 10
+rejects:
+  - match: '^https?:\/\/cm\.bilibili\.com\/'
+  - match: '^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/'
 mitm:
   hostnames:
     includes:
       - api.live.bilibili.com
+      - cm.bilibili.com
       - app.bilibili.com
       - app.biliapi.net
       - app.biliapi.com

@@ -7,7 +7,7 @@ const RULES=[
  ["hideWidget",/(widget|pendant|corner|float|tip_card|h5_widget|panel_info|xtemplate|module_control)/i],
  ["hideMoreLive",/(more_live|recommend|rec_list|related)/i],
  ["hideGuide",/(guide|follow_card|attention|new_user|novice|notice)/i],
- ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together|card|subscribe|reserve|appointment|share|mall|ad_livegame|internal_push|coupon)/i],
+ ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together|card|subscribe|reserve|appointment|share|mall|ad_livegame|internal_push|coupon|gaia|universal_interact|revenue|bussiness|program_info|skin_info)/i],
  ["hideGiftBar",/(gift|battery|popularity|rank|super_chat|poke)/i],
 ];
 function clean(obj,s,depth){
