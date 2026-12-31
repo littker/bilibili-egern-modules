@@ -2,7 +2,7 @@ const SETTINGS_KEY="BiliLiveClean.Settings";
 const DEFAULTS={enabled:true,hideWidget:true,hideMoreLive:true,hideGuide:true,hideActivity:true,hideGiftBar:true};
 function load(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st)Object.assign(s,st);}catch{}return s;}
 function page(s,diag){
-const dbg=diag?`最近直播间接口字段：${(diag.keys||[]).join(", ")}`:"还没有记录（进一个直播间后再打开本页）";
+const dbg=diag&&diag.list?diag.list.map(x=>`<div>${x}</div>`).join(""):"还没有记录（进一个直播间后再打开本页）";
 const t=(k,l)=>`<div class="row"><label>${l}</label><input type="checkbox" class="switch" id="${k}" ${s[k]?"checked":""}></div>`;
 return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>直播间净化</title><style>
 *{box-sizing:border-box}body{margin:0;padding:20px 16px 110px;background:#0f0f10;color:#f2f2f2;font-family:-apple-system,"PingFang SC",sans-serif;font-size:16px}

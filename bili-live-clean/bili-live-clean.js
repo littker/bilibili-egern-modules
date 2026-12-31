@@ -15,7 +15,7 @@ function clean(obj,s,depth){
   let changed=false;
   if(Array.isArray(obj)){for(const v of obj)changed=clean(v,s,depth+1)||changed;return changed;}
   for(const key of Object.keys(obj)){
-    if(key==="room_info"||key==="anchor_info"||key==="online_gold_rank_info_v2")continue;
+    if(key==="anchor_info")continue;
     let hit=false;
     for(const [toggle,re] of RULES){if(s[toggle]&&re.test(key)){hit=true;break;}}
     if(hit&&obj[key]!==null){obj[key]=null;changed=true;}
@@ -51,7 +51,11 @@ export default async function(ctx){
     }
     const s=load(ctx);
     if(body.data&&typeof body.data==="object"){
-      try{ctx.storage.setJSON(DIAG_KEY,{time:Date.now(),keys:Object.keys(body.data)});}catch{}
+      try{const prev=ctx.storage.getJSON(DIAG_KEY)||{};const list=Array.isArray(prev.list)?prev.list:[];
+        const path=url.split("?")[0].replace(/^https?:\/\/[^/]+/,"");
+        const entry=path+" :: "+Object.keys(body.data).join(",");
+        if(!list.includes(entry))list.push(entry);
+        ctx.storage.setJSON(DIAG_KEY,{time:Date.now(),keys:Object.keys(body.data),list:list.slice(-12)});}catch{}
     }
     if(!s.enabled)return;
     let changed=clean(body.data,s,0);
