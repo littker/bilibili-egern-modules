@@ -1,0 +1,58 @@
+const SETTINGS_KEY="BiliLiveClean.Settings";
+const DIAG_KEY="BiliLiveClean.Diag";
+const DEFAULTS={enabled:true,hideWidget:true,hideMoreLive:true,hideGuide:true,hideActivity:true,hideGiftBar:true};
+const ENTRY_URI="bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbiliLiveClean%2F";
+function load(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st)Object.assign(s,st);}catch{}return s;}
+const RULES=[
+ ["hideWidget",/(widget|pendant|corner|float)/i],
+ ["hideMoreLive",/(more_live|recommend|rec_list|related)/i],
+ ["hideGuide",/(guide|follow_card|attention|new_user|novice)/i],
+ ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together)/i],
+ ["hideGiftBar",/(gift|battery|popularity|rank)/i],
+];
+function clean(obj,s,depth){
+  if(!obj||typeof obj!=="object"||depth>8)return false;
+  let changed=false;
+  if(Array.isArray(obj)){for(const v of obj)changed=clean(v,s,depth+1)||changed;return changed;}
+  for(const key of Object.keys(obj)){
+    if(key==="room_info"||key==="anchor_info"||key==="online_gold_rank_info_v2")continue;
+    let hit=false;
+    for(const [toggle,re] of RULES){if(s[toggle]&&re.test(key)){hit=true;break;}}
+    if(hit&&obj[key]!==null){obj[key]=null;changed=true;}
+    else changed=clean(obj[key],s,depth+1)||changed;
+  }
+  return changed;
+}
+function insertEntry(body){
+  const sections=body?.data?.sections_v2;
+  if(!Array.isArray(sections))return false;
+  for(const section of sections){
+    if(!section||section.style!==2||!Array.isArray(section.items))continue;
+    if(section.items.some(it=>it&&it.uri===ENTRY_URI))return false;
+    const entry={id:129515504,title:"直播间净化",uri:ENTRY_URI,icon:"https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/icon/setting.png",common_op_item:{}};
+    const anchors=["biliAirborne","biliPrivacy","biliDmFilter","biliDynReplyFilter","biliRecFilter"];
+    let idx=-1;
+    for(const a of anchors){idx=section.items.findIndex(it=>it&&typeof it.uri==="string"&&it.uri.includes(a));if(idx>=0)break;}
+    if(idx<0)idx=section.items.findIndex(it=>it&&it.title==="bilibiliEx");
+    if(idx<0)idx=section.items.findIndex(it=>it&&it.uri==="bilibili://user_center/setting");
+    section.items.splice(idx+1,0,entry);
+    return true;
+  }
+  return false;
+}
+export default async function(ctx){
+  try{
+    const url=ctx.request.url||"";
+    const body=await ctx.response.json();
+    if(!body||typeof body!=="object")return;
+    if(url.includes("/x/v2/account/mine")){
+      if(insertEntry(body))return {body:JSON.stringify(body)};
+      return;
+    }
+    const s=load(ctx);
+    if(body.data&&typeof body.data==="object"){
+      try{ctx.storage.setJSON(DIAG_KEY,{time:Date.now(),keys:Object.keys(body.data)});}catch{}
+    }
+    if(!s.enabled)return;
+    if(clean(body.data,s,0))return {body:JSON.stringify(body)};
+  }catch{}}

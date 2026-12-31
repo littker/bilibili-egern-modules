@@ -1,0 +1,32 @@
+name: 哔哩哔哩直播间净化
+author: littker
+description: 隐藏直播间挂件/更多直播/引导弹窗/活动卡片，设置在 B 站「我的 → 更多服务 → 直播间净化」，排在空降助手之后
+scriptings:
+  - http_response:
+      name: bili-live-clean
+      match: '^https?:\/\/api\.live\.bili(bili\.com|api\.net)\/xlive\/app-room\/v1\/index\/getInfoBy(Room|User)(\?|$)'
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-live-clean/bili-live-clean.js
+      body_required: true
+      max_size: 0
+      timeout: 10
+  - http_response:
+      name: bili-live-clean-mine
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine(\/ipad)?(\?|$)'
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-live-clean/bili-live-clean.js
+      body_required: true
+      max_size: 0
+      timeout: 10
+  - http_request:
+      name: bili-live-clean-settings
+      match: '^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/biliLiveClean\/'
+      script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-live-clean/bili-live-clean-settings.js
+      body_required: true
+      max_size: 0
+      timeout: 10
+mitm:
+  hostnames:
+    includes:
+      - api.live.bilibili.com
+      - app.bilibili.com
+      - app.biliapi.net
+      - app.biliapi.com
