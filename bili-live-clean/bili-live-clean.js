@@ -7,7 +7,7 @@ const RULES=[
  ["hideWidget",/(widget|pendant|corner|float)/i],
  ["hideMoreLive",/(more_live|recommend|rec_list|related)/i],
  ["hideGuide",/(guide|follow_card|attention|new_user|novice|notice)/i],
- ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together)/i],
+ ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together|card|subscribe|reserve|appointment|share|mall)/i],
  ["hideGiftBar",/(gift|battery|popularity|rank|super_chat|poke)/i],
 ];
 function clean(obj,s,depth){

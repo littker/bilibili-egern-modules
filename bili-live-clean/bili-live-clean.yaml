@@ -4,7 +4,7 @@ description: 隐藏直播间挂件/更多直播/引导弹窗/活动卡片，设�
 scriptings:
   - http_response:
       name: bili-live-clean
-      match: '^https?:\/\/api\.live\.bili(bili\.com|api\.net)\/xlive\/app-room\/v1\/index\/getInfoBy(Room|User)(\?|$)'
+      match: '^https?:\/\/api\.live\.bili(bili\.com|api\.net)\/xlive\/(app-room|e-commerce-interface|app-interface)\/'
       script_url: https://raw.githubusercontent.com/littker/bilibili-egern-modules/main/bili-live-clean/bili-live-clean.js
       body_required: true
       max_size: 0
