@@ -4,10 +4,10 @@ const DEFAULTS={enabled:true,hideWidget:true,hideMoreLive:true,hideGuide:true,hi
 const ENTRY_URI="bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2FbiliLiveClean%2F";
 function load(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTINGS_KEY);if(st)Object.assign(s,st);}catch{}return s;}
 const RULES=[
- ["hideWidget",/(widget|pendant|corner|float)/i],
+ ["hideWidget",/(widget|pendant|corner|float|tip_card|h5_widget|panel_info|xtemplate|module_control)/i],
  ["hideMoreLive",/(more_live|recommend|rec_list|related)/i],
  ["hideGuide",/(guide|follow_card|attention|new_user|novice|notice)/i],
- ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together|card|subscribe|reserve|appointment|share|mall)/i],
+ ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together|card|subscribe|reserve|appointment|share|mall|ad_livegame|internal_push|coupon)/i],
  ["hideGiftBar",/(gift|battery|popularity|rank|super_chat|poke)/i],
 ];
 function clean(obj,s,depth){
