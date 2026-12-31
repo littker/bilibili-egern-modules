@@ -6,9 +6,9 @@ function load(ctx){const s={...DEFAULTS};try{const st=ctx.storage.getJSON(SETTIN
 const RULES=[
  ["hideWidget",/(widget|pendant|corner|float)/i],
  ["hideMoreLive",/(more_live|recommend|rec_list|related)/i],
- ["hideGuide",/(guide|follow_card|attention|new_user|novice)/i],
+ ["hideGuide",/(guide|follow_card|attention|new_user|novice|notice)/i],
  ["hideActivity",/(activity|banner|big_card|function_card|shopping|ecommerce|progress_for_widget|play_together)/i],
- ["hideGiftBar",/(gift|battery|popularity|rank)/i],
+ ["hideGiftBar",/(gift|battery|popularity|rank|super_chat|poke)/i],
 ];
 function clean(obj,s,depth){
   if(!obj||typeof obj!=="object"||depth>8)return false;
@@ -54,5 +54,7 @@ export default async function(ctx){
       try{ctx.storage.setJSON(DIAG_KEY,{time:Date.now(),keys:Object.keys(body.data)});}catch{}
     }
     if(!s.enabled)return;
-    if(clean(body.data,s,0))return {body:JSON.stringify(body)};
+    let changed=clean(body.data,s,0);
+    if(s.hideGiftBar&&body.data&&"show_animation" in body.data&&body.data.show_animation){body.data.show_animation=0;changed=true;}
+    if(changed)return {body:JSON.stringify(body)};
   }catch{}}
